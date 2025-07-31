@@ -2,20 +2,43 @@
 
 import { startTransition, useActionState, useEffect, useRef } from "react";
 import { register, StateAction } from "../../../action/auth";
-import { toast } from 'react-toastify';
+import { Bounce, toast } from 'react-toastify';
+import { useRouter } from "next/navigation";
 
 export default function RegisterPage() {
     const [state, formAction, pending] = useActionState<StateAction, FormData>(register, { error: '', success: '' })
     const formRef = useRef<HTMLFormElement>(null)
+    const router = useRouter()
 
     useEffect(() => {
         if (state.success) {
-            toast.success(state.success);
+            toast.success(state.success, {
+                position: "top-right",
+                autoClose: 4000,
+                hideProgressBar: false,
+                closeOnClick: false,
+                pauseOnHover: true,
+                draggable: true,
+                progress: undefined,
+                theme: "dark",
+                transition: Bounce,
+            });
+            router.push("/auth/login");
             formRef.current?.reset();
         } else if (state.error) {
-            toast.error(state.error);
+            toast.error(state.error, {
+                position: "top-right",
+                autoClose: 4000,
+                hideProgressBar: false,
+                closeOnClick: false,
+                pauseOnHover: true,
+                draggable: true,
+                progress: undefined,
+                theme: "dark",
+                transition: Bounce,
+            });
         }
-    }, [state])
+    }, [state, router])
 
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -46,7 +69,10 @@ export default function RegisterPage() {
                             <label htmlFor="confirmPassword" className="form-label">Confirm Password</label>
                             <input name="confirmPassword" type="password" className="form-control" id="confirmPassword" />
                         </div>
-                        <button disabled={pending} type="submit" className="btn btn-primary">Register</button>
+                        <button disabled={pending} type="submit" className="btn btn-primary">
+                            {pending && <div className="spinner-border spinner-border-sm ms-2"></div>}
+                            Register
+                        </button>
                     </form>
                 </div>
             </div>

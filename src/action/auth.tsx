@@ -65,4 +65,34 @@ async function register(state: StateAction, formData: FormData) {
     }
 }
 
-export { register }
+async function login(state: StateAction, formData: FormData) {
+
+    const email = formData.get("email");
+    const password = formData.get("password");
+
+    if (email === "" || password === "") {
+        return { error: "All fields are required" };
+    }
+
+
+    const response = await fetch("http://localhost:8000/api/login", {
+        method: "POST",
+        body: JSON.stringify({
+            email: email,
+            password: password,
+        }),
+        headers: {
+            "Content-Type": "application/json"
+        },
+    });
+
+    const data = await response.json();
+
+    if (response.ok) {
+        return { success: "Login successful" };
+    } else {
+        return { error: handleError(data) };
+    }
+}
+
+export { register, login }
