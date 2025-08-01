@@ -1,5 +1,7 @@
 'use server'
 
+import { cookies } from "next/headers";
+
 interface ErrorTypeProps {
     name?: string[];
     email?: string[];
@@ -11,6 +13,11 @@ interface ErrorTypeProps {
 export interface StateAction {
     error?: string;
     success?: string;
+    user?: {
+        id?: number,
+        name?: string,
+        email?: string,
+    }
 }
 
 const handleError = (message: ErrorTypeProps): string => {
@@ -65,6 +72,8 @@ async function register(state: StateAction, formData: FormData) {
     }
 }
 
+
+
 async function login(state: StateAction, formData: FormData) {
 
     const email = formData.get("email");
@@ -89,10 +98,65 @@ async function login(state: StateAction, formData: FormData) {
     const data = await response.json();
 
     if (response.ok) {
-        return { success: "Login successful" };
+
+        (await cookies()).set({ name: 'token', value: data.token, httpOnly: true })
+        return { success: "Login successful", user: data.user };
     } else {
         return { error: handleError(data) };
     }
 }
 
-export { register, login }
+
+
+async function me() {
+    const token = (await cookies()).get("token");
+
+    if (!token) {
+        return { error: "Unauthorized" };
+    }
+
+    const response = await fetch("http://localhost:8000/api/me", {
+        method: "GET",
+        headers: {
+            'Authorization': `Bearer ${token.value}`,
+            'Accept': 'application/json'
+        }
+    });
+
+    const data = await response.json();
+
+    if (response.ok) {
+        return { user: data.user }
+    } else {
+        return { error: handleError(data) }
+    }
+
+}
+
+
+async function logout() {
+    const token = (await cookies()).get("token");
+
+    if (!token) {
+        return { error: "Unauthorized" };
+    }
+
+    const response = await fetch("http://localhost:8000/api/logout", {
+        method: "POST",
+        headers: {
+            'Authorization': `Bearer ${token.value}`,
+            'Accept': 'application/json'
+        }
+    });
+
+    const data = await response.json();
+
+    if (response.ok) {
+        (await cookies()).delete(token)
+    } else {
+        return { error: handleError(data) }
+    }
+
+}
+
+export { register, login, me, logout }

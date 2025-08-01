@@ -1,6 +1,16 @@
+'use client'
+
+import { logout } from "@/action/auth";
+import { AuthContext } from "@/context/AuthContext";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useContext } from "react";
 
 export default function Header() {
+
+    const { user, logoutContext } = useContext(AuthContext)
+    const router = useRouter()
+
     return (
         <nav className="navbar navbar-expand-lg navbar-light bg-light">
             <div className="container">
@@ -25,12 +35,27 @@ export default function Header() {
                     </ul>
 
                     <div className="d-flex">
-                        <Link href="/auth/login" className="btn btn-sm btn-outline-secondary me-2">
-                            Login
-                        </Link>
-                        <Link href="/auth/register" className="btn btn-sm btn-dark">
-                            register
-                        </Link>
+                        {user ? (
+                            <>
+                                <span className='me-3'>{user.name}</span>
+                                <button onClick={async () => {
+                                    await logout();
+                                    router.push('/')
+                                    logoutContext()
+                                }}
+
+                                    className="btn btn-sm btn-dark me-2">Logout</button>
+                            </>
+                        ) : (
+                            <>
+                                <Link href="/auth/login" className="btn btn-sm btn-outline-secondary me-2">
+                                    Login
+                                </Link>
+                                <Link href="/auth/register" className="btn btn-sm btn-dark">
+                                    register
+                                </Link>
+                            </>
+                        )}
                     </div>
                 </div>
             </div>

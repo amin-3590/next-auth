@@ -1,8 +1,9 @@
 'use client'
 
 import { login, StateAction } from "@/action/auth";
+import { AuthContext } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
-import { startTransition, useActionState, useEffect, useRef } from "react";
+import { startTransition, useActionState, useContext, useEffect, useRef } from "react";
 import { Bounce, toast } from "react-toastify";
 
 export default function LoginPage() {
@@ -10,10 +11,11 @@ export default function LoginPage() {
     const [state, formAction, pending] = useActionState<StateAction, FormData>(login, { error: '', success: '' })
     const formRef = useRef<HTMLFormElement>(null)
     const router = useRouter()
+    const { loginContext } = useContext(AuthContext)
 
 
     useEffect(() => {
-        if (state.success) {
+        if (state.success && state.user) {
             toast.success(state.success, {
                 position: "top-right",
                 autoClose: 4000,
@@ -25,6 +27,7 @@ export default function LoginPage() {
                 theme: "dark",
                 transition: Bounce,
             });
+            loginContext(state.user)
             router.push("/");
             formRef.current?.reset();
         } else if (state.error) {
@@ -40,7 +43,8 @@ export default function LoginPage() {
                 transition: Bounce,
             });
         }
-    }, [state, router])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [state, router ])
 
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
